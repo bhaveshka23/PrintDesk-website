@@ -45,7 +45,7 @@ import {
 } from './api'
 
 const DOWNLOAD_URL =
-  'https://github.com/bhaveshka23/PrintDesk-frontend/releases/download/v1.0.4/PrintDesk.Setup.1.0.0.exe'
+  'https://github.com/bhaveshka23/PrintDesk-frontend/releases/download/v1.0.4/PrintDesk.Setup.1.0.0.exe' 
 
 interface IconItem {
   Icon: ComponentType<{ size?: number; className?: string }>
