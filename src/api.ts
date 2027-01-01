@@ -145,3 +145,104 @@ export function verifyRazorpayPayment(
     token
   )
 }
+
+/* ── Password Reset ─────────────────────────────────────────── */
+
+export function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return requestJson<{ message: string }>('/api/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email })
+  })
+}
+
+export function confirmPasswordReset(
+  email: string,
+  otp: string,
+  new_password: string
+): Promise<{ message: string }> {
+  return requestJson<{ message: string }>('/api/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp, new_password })
+  })
+}
+
+/* ── Admin ──────────────────────────────────────────────────── */
+
+export interface AdminUserRecord {
+  id: number
+  name: string
+  email: string
+  mobile_no: string
+  is_email_verified: boolean
+  created_at: string | null
+  shop: {
+    id: number
+    shop_name: string
+    owner_name: string
+    email: string | null
+    mobile_no: string
+    address: string | null
+    city: string | null
+    state: string | null
+    pincode: string | null
+    status: string
+  } | null
+  subscription: {
+    active: boolean
+    plan_name: string
+    status: string
+    amount_inr: number
+    expires_at: string | null
+    days_remaining: number
+    total_paid_inr: number
+  }
+}
+
+export interface AdminOverview {
+  stats: {
+    total_users: number
+    total_shops: number
+    active_subscriptions: number
+    total_revenue_inr: number
+  }
+  users: AdminUserRecord[]
+}
+
+const ADMIN_TOKEN_KEY = 'printdesk_admin_token'
+
+export function saveAdminToken(token: string): void {
+  sessionStorage.setItem(ADMIN_TOKEN_KEY, token)
+}
+
+export function getAdminToken(): string | null {
+  return sessionStorage.getItem(ADMIN_TOKEN_KEY)
+}
+
+export function clearAdminToken(): void {
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+}
+
+export function adminLogin(
+  email: string,
+  password: string
+): Promise<{ access_token: string; email: string }> {
+  return requestJson('/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  })
+}
+
+export function fetchAdminOverview(token: string): Promise<AdminOverview> {
+  return requestJson<AdminOverview>('/api/admin/overview', { method: 'GET' }, token)
+}
+
+export function deleteInactiveUser(
+  userId: number,
+  token: string
+): Promise<{ deleted: boolean; user_id: number; message: string }> {
+  return requestJson(
+    `/api/admin/users/${userId}`,
+    { method: 'DELETE' },
+    token
+  )
+}

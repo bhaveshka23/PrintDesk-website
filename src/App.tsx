@@ -43,6 +43,8 @@ import {
   type AuthSession,
   type SubscriptionStatus
 } from './api'
+import AdminPanel from './AdminPanel'
+import ForgotPasswordView from './ForgotPasswordView'
 
 const DOWNLOAD_URL =
   'https://github.com/bhaveshka23/PrintDesk-frontend/releases/download/v1.0.4/PrintDesk.Setup.1.0.0.exe' 
@@ -183,7 +185,7 @@ function loadRazorpayScript(): Promise<boolean> {
   })
 }
 
-type View = 'home' | 'login' | 'signup' | 'shopRegister' | 'dashboard'
+type View = 'home' | 'login' | 'signup' | 'shopRegister' | 'dashboard' | 'forgotPassword' | 'admin'
 type SectionId = 'home' | 'features' | 'workflow' | 'pricing' | 'why'
 
 const NAV_ITEMS: { id: SectionId; label: string }[] = [
@@ -506,6 +508,15 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col">
+        {view === 'forgotPassword' && (
+          <ForgotPasswordView
+            initialEmail={email}
+            onBackToLogin={() => navigate('login')}
+          />
+        )}
+
+        {view === 'admin' && <AdminPanel onBackHome={() => navigate('home')} />}
+
         {view === 'login' && (
           <main className="mx-auto flex w-full max-w-md flex-1 items-center justify-center px-5 py-12">
             <div className="w-full rounded-2xl border border-border bg-card/95 p-8 shadow-lg shadow-foreground/5 backdrop-blur-sm">
@@ -548,12 +559,21 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label
-                    className="mb-1.5 block text-xs font-semibold text-foreground"
-                    htmlFor="login-password"
-                  >
-                    Password
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label
+                      className="block text-xs font-semibold text-foreground"
+                      htmlFor="login-password"
+                    >
+                      Password
+                    </label>
+                    <button
+                      className="text-xs font-semibold text-primary hover:underline"
+                      onClick={() => navigate('forgotPassword')}
+                      type="button"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
                   <input
                     autoComplete="current-password"
                     className="w-full rounded-xl border border-border-strong bg-card px-3.5 py-2.5 text-sm text-foreground transition-colors duration-150 placeholder:text-muted-foreground/70 focus:border-primary"
@@ -1231,9 +1251,18 @@ export default function App() {
 
           <div className="text-right text-[11px] text-muted-foreground">
             <p>© 2026 PrintDesk. All rights reserved.</p>
-            <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-2.5 py-0.5 font-medium text-foreground">
-              Made for Windows · v1.0.0
-            </p>
+            <div className="mt-1.5 flex flex-wrap items-center justify-end gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-2.5 py-0.5 font-medium text-foreground">
+                Made for Windows · v1.0.0
+              </span>
+              <button
+                className="inline-flex items-center rounded-full border border-border-strong bg-card px-2.5 py-0.5 font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                onClick={() => navigate('admin')}
+                type="button"
+              >
+                Admin Login
+              </button>
+            </div>
           </div>
         </div>
       </footer>
